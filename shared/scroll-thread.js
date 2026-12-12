@@ -60,7 +60,7 @@ export function mountScrollExperience(){
   journeyTop=scrollY+journey.getBoundingClientRect().top;
   const maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);
   const endY=Math.min(height,Math.max(1,maxScroll+innerHeight*.60-journeyTop));
-  const boundaries=[0,...cards.slice(0,-1).map(card=>card.offsetTop+card.offsetHeight+48).filter(y=>y<endY-60),endY];
+  const boundaries=[0,...cards.slice(1).map(card=>card.offsetTop),height];
   const d=createThreadPath(x,amplitude,boundaries);
   svg.setAttribute('viewBox',`0 0 ${lane} ${height}`);svg.style.width=lane+'px';svg.style.height=height+'px';
   svg.querySelectorAll('path').forEach(path=>path.setAttribute('d',d));
@@ -69,7 +69,7 @@ export function mountScrollExperience(){
   // a document-wide percentage across the whole strand. This preserves the
   // loop's natural backwards curl without introducing lookup jumps.
   const probe=svg.querySelector('.thread-probe');samples=[{y:0,length:0}];
-  for(let i=1;i<boundaries.length;i++){probe.setAttribute('d',createThreadPath(x,amplitude,boundaries.slice(0,i+1)));samples.push({y:boundaries[i],length:probe.getTotalLength()});}
+  for(let i=1;i<boundaries.length;i++){probe.setAttribute('d',createThreadPath(x,amplitude,boundaries.slice(0,i+1)));samples.push({y:boundaries[i]*endY/height,length:probe.getTotalLength()});}
   journey.classList.add('thread-ready');update();
  }
  if(journey){

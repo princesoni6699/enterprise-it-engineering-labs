@@ -1,0 +1,14 @@
+.soc-label{font-size:12px;color:var(--accent);display:block;line-height:1.7}.soc-queue{display:grid;grid-template-columns:1fr 1fr;gap:12px}.soc-queue button{display:grid;text-align:left;gap:10px;white-space:normal}.soc-queue button[aria-pressed=true]{border-color:var(--accent)}.soc-queue small{overflow-wrap:anywhere}.soc-columns{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}.soc-evidence{border-top:1px solid var(--line);padding:20px 0}.soc-evidence small{color:var(--accent)}.soc-case h3{font-size:17px}.soc-case textarea{width:100%;min-height:150px}.soc-case form{display:grid;gap:12px;margin:20px 0}.soc-handoff{display:grid;gap:16px}.soc-handoff div{display:grid;grid-template-columns:160px 1fr;gap:20px}.soc-handoff dt{color:var(--muted)}.soc-handoff dd{margin:0;overflow-wrap:anywhere;line-height:1.7}.soc-controls progress{width:100%;height:6px;margin-top:20px;accent-color:var(--accent)}.soc-audit{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.recruiter-actions{margin-top:24px;max-width:620px}.recruiter-actions .launch{width:auto;font-size:13px;padding:15px;min-height:44px}#soc-root .panel{scroll-margin-top:20px}#soc-root p{overflow-wrap:anywhere}@media(max-width:900px){.soc-columns,.soc-queue{grid-template-columns:1fr}.soc-handoff div{grid-template-columns:1fr;gap:5px}}
+/* Readability pass: explicit grids prevent inherited inventory layout from squeezing prose. */
+#soc-root .soc-handoff{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:0}
+#soc-root .soc-handoff>div{display:grid;grid-template-columns:minmax(130px,180px) minmax(0,1fr);min-width:0;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+#soc-root .soc-handoff dt{font-size:12px;line-height:1.7}
+#soc-root .soc-handoff dd{min-width:0;font-size:15px;line-height:1.8;word-break:normal;overflow-wrap:break-word}
+#soc-root .soc-columns{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#soc-root .soc-columns>div{min-width:0}
+#soc-root .soc-evidence small,#soc-root .soc-label,#soc-root .soc-queue small{font-size:12px;line-height:1.7}
+#soc-root .soc-queue{grid-template-columns:repeat(2,minmax(0,1fr))}
+#soc-root .soc-queue button{min-width:0;line-height:1.7}
+#soc-root .soc-audit{font-size:13px;line-height:1.7}
+@media(max-width:1050px){#soc-root .soc-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){#soc-root .soc-handoff>div{grid-template-columns:minmax(0,1fr);gap:5px}#soc-root .soc-queue{grid-template-columns:minmax(0,1fr)}}
