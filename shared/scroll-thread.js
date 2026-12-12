@@ -78,7 +78,7 @@ export function mountScrollExperience(){
   svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('scroll-thread');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   svg.innerHTML=`<defs><filter id="thread-glow" x="-100%" y="-15%" width="300%" height="130%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><path class="thread-probe" visibility="hidden"/><g class="thread-head"><circle r="13" class="thread-head-aura" filter="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
   journey.prepend(svg);paths=[...svg.querySelectorAll('.thread-light')];head=svg.querySelector('.thread-head');
-  const link=document.createElement('a');link.href='#lab-collection';link.className='explore-link';link.innerHTML='Explore the collection <span aria-hidden="true">↓</span>';document.querySelector('.hero-copy')?.append(link);
+  const link=document.createElement('a');link.href='#lab-collection';link.className='explore-link';link.innerHTML='Explore the collection';document.querySelector('.hero-copy')?.append(link);
  }
  const onResize=()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(measure);};
  resizeObserver=new ResizeObserver(onResize);resizeObserver.observe(document.querySelector('main'));
