@@ -1,14 +1,40 @@
 import './vendor/lenis.min.js';
-const desktop=globalThis.matchMedia?.('(min-width:1001px) and (pointer:fine)'),reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-let instance=null,frame=0;
-const subscribers=new Set();
-function tick(time){if(!instance)return;instance.raf(time);frame=requestAnimationFrame(tick);}
-function configure(){
- const enabled=desktop?.matches&&!reduced?.matches;
- if(enabled&&!instance){
-  instance=new globalThis.Lenis({lerp:.085,smoothWheel:true,syncTouch:false,autoRaf:false,anchors:true,prevent:node=>Boolean(node.closest?.('textarea,input,select,dialog,.table-wrap,[data-lenis-prevent]'))});
-  instance.on('scroll',()=>{for(const update of subscribers)update();});frame=requestAnimationFrame(tick);
- }else if(!enabled&&instance){cancelAnimationFrame(frame);instance.destroy();instance=null;}
+
+// Only the overview has a thread. Let the browser own scrolling in every lab.
+export function followOverviewScroll(paint) {
+ const mouse = matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');
+ let wheel;
+ function interrupt() {
+  if (wheel?.isSmooth) wheel.reset();
+ }
+ function configure() {
+  wheel?.destroy();
+  wheel = null;
+  window.removeEventListener('scroll', paint);
+  if (!mouse.matches) {
+   window.addEventListener('scroll', paint, {passive:true});
+   return;
+  }
+  wheel = new globalThis.Lenis({
+   autoRaf:true,
+   lerp:.14,
+   syncTouch:false,
+   anchors:false,
+   prevent:node => node.matches('select,textarea,input,dialog') ||
+    (node.matches('aside') && node.scrollHeight > node.clientHeight),
+   virtualScroll({deltaY,event}) {
+    // A reverse notch should move back immediately, without first finishing
+    // an old target. Keep the browser in charge of zoom and touch gestures.
+    if (event.ctrlKey || event.type !== 'wheel' ||
+        deltaY * (wheel.targetScroll - wheel.actualScroll) < 0) interrupt();
+   }
+  });
+  // Lenis reports both native and eased movements. Paint at the actual
+  // document position in this same frame, without an extra animation timer.
+  wheel.on('scroll', paint);
+ }
+ configure();
+ mouse.addEventListener('change', configure);
+ window.addEventListener('keydown', interrupt);
+ window.addEventListener('pointerdown', interrupt, {passive:true});
 }
-desktop?.addEventListener('change',configure);reduced?.addEventListener('change',configure);configure();
-export function onSmoothScroll(update){subscribers.add(update);return ()=>subscribers.delete(update);}

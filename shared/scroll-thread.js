@@ -20,6 +20,15 @@ export function createThreadPath(x,amplitude,boundaries){
  return path;
 }
 
+
+// Start at the first visible pixel. Join the usual 60% reading position
+// with a matching slope as the top of the collection reaches the screen top.
+export function threadTarget(relative, viewport) {
+ if (relative >= 0) return relative + viewport * .6;
+ const p = clamp((relative + viewport) / viewport);
+ return viewport * p * (.2 + .4 * p);
+}
+
 export function mountScrollExperience(){
  const journey=document.querySelector('.cards');
  if(!journey || journey.classList.contains('project-journey'))return;
@@ -33,7 +42,7 @@ export function mountScrollExperience(){
  svg.classList.add('scroll-thread');
  svg.setAttribute('aria-hidden','true');
  svg.setAttribute('focusable','false');
- svg.innerHTML=`<defs><filter id="thread-glow" x="-100%" y="-15%" width="300%" height="130%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><path class="thread-probe" visibility="hidden"/><g class="thread-head"><circle r="13" class="thread-head-aura" filter="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
+ svg.innerHTML=`<defs><radialGradient id="thread-glow"><stop stop-color="var(--accent)" stop-opacity=".9"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><path class="thread-probe" visibility="hidden"/><g class="thread-head"><circle r="20" fill="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
  journey.prepend(svg);
  const paths=[...svg.querySelectorAll('.thread-light')];
  const head=svg.querySelector('.thread-head');
@@ -72,11 +81,12 @@ export function mountScrollExperience(){
  }
 
  function paint(){
+  if(frame)cancelAnimationFrame(frame);
   frame=0;
   const scroll=window.scrollY,viewport=window.innerHeight;
   if(dirty){dirty=false;measure(scroll,viewport);}
   if(!total)return;
-  const anchor=viewport*.6,relative=scroll-journeyTop,targetY=relative+anchor;
+  const relative=scroll-journeyTop,targetY=threadTarget(relative,viewport);
   // Fractional device scaling can leave the last physical pixel unreachable.
   const distance=media.matches || targetY>=samples.at(-1).y-1 ? total : lengthAtY(samples,targetY);
   const point=distance!==previous?paths[0].getPointAtLength(distance):null;
@@ -95,7 +105,7 @@ export function mountScrollExperience(){
   head.setAttribute('transform',`translate(${point.x} ${point.y})`);
   head.style.opacity=distance>0&&!media.matches?'1':'0';
   journey.dataset.threadProgress=(distance/total).toFixed(5);
-  journey.dataset.threadAnchor=anchor.toFixed(2);
+  journey.dataset.threadAnchor=(targetY-relative).toFixed(2);
   journey.dataset.threadScrollY=Math.max(0,Math.min(samples.at(-1).y,targetY)).toFixed(2);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
@@ -103,7 +113,12 @@ export function mountScrollExperience(){
  const observer=new ResizeObserver(resize);
  observer.observe(document.querySelector('main'));
  observer.observe(journey);
- window.addEventListener('scroll',schedule,{passive:true});
+ // A failed optional enhancement must never stop the native thread.
+ window.addEventListener('scroll',paint,{passive:true});
+ import('./smooth-scroll.js').then(({followOverviewScroll})=>{
+  followOverviewScroll(paint);
+  paint();
+ }).catch(()=>window.addEventListener('scroll',paint,{passive:true}));
  window.addEventListener('resize',resize,{passive:true});
  media.addEventListener('change',resize);
  document.fonts.ready.then(resize);

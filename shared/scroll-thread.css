@@ -140,7 +140,7 @@
 .thread-halo{stroke:var(--accent);stroke-width:5.5;opacity:.2}
 .thread-core{stroke:var(--accent);stroke-width:2.8;opacity:.95}
 .thread-highlight{stroke:url(#thread-metal);stroke-width:.85;opacity:.95;transform:translateX(-.6px)}
-.thread-head-aura{fill:var(--accent);opacity:.8}.thread-head-ring{fill:var(--accent)}.thread-head-core{fill:#effff8}
+.thread-head-ring{fill:var(--accent)}.thread-head-core{fill:#effff8}
 .thread-head { opacity:0 }
 .explore-link { display:inline-flex; align-items:center; min-height:44px; font-weight:700; color:var(--accent); text-decoration:none }
 @media (max-width:720px) {
