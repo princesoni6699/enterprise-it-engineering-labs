@@ -20,3 +20,23 @@ export function mountHeroToolkit(labs,base){
  nodes.append(shield);
  for(const node of figure.querySelectorAll('.tech-node')){const surface=document.createElement('span');surface.className='tool-surface';while(node.firstChild)surface.append(node.firstChild);node.append(surface);}
 }
+
+// Render labels at the reader's text size, independent of the diagram's width.
+const diagrams = [
+ ['#91d9c0', 'Users', 'Groups', 'Devices', 'Policy'],
+ ['#afbbff', 'Input', 'Script', 'History', 'Report'],
+ ['#85c8ed', 'Device', 'Policy', 'Compliance', 'Update'],
+ ['#e5b386', 'Events', 'Search', 'Timeline', 'Incident'],
+ ['#c8abed', 'Identity', 'MFA', 'Access', 'Review']
+];
+
+export function labDiagram(index) {
+ const [colour, ...labels] = diagrams[index];
+ return `<span class="lab-diagram" style="--diagram-colour:${colour}" aria-hidden="true">
+  <svg class="diagram-wires" viewBox="0 0 320 200" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5">
+   <path d="M64 20 V80 Q64 100 84 100 H236 Q256 100 256 80 V20 M64 180 V120 Q64 100 84 100 M236 100 Q256 100 256 120 V180" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <span class="diagram-hub"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none">${glyphs[index]}</svg></span>
+  ${labels.map(label=>`<span class="diagram-label">${label}</span>`).join('')}
+ </span>`;
+}

@@ -31,15 +31,43 @@ try{
  await page.screenshot({path:'assets/screenshots/hub.png',fullPage:true,animations:'disabled'});
  await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:390,height:844});await page.goto(base);await page.evaluate(()=>document.fonts.ready);await settle();
  const mobileY=await page.locator('.project-journey').evaluate(el=>el.getBoundingClientRect().top+scrollY+el.offsetHeight*.25);await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),mobileY);await settle();await page.waitForTimeout(900);await page.screenshot({path:'assets/screenshots/scroll-thread-mobile.png',animations:'disabled'});
- for(const lab of labs){
-  await page.goto(base+lab.id+'/');await settle();assert.ok(await page.locator('.scroll-reveal').count()>0);
-  await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await settle();
-  const panel=page.locator('.scroll-reveal').last();assert.equal(await panel.evaluate(el=>getComputedStyle(el).opacity),'1');
-  const middle=await panel.evaluate(el=>el.getBoundingClientRect().top+scrollY-innerHeight*.94+Math.min(innerHeight*.35,Math.max(100,el.offsetHeight*.45))*.5);
-  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),middle);await settle();
-  const opacity=await panel.evaluate(el=>Number(getComputedStyle(el).opacity));assert.ok(opacity>.2&&opacity<.8);
-  await page.waitForTimeout(200);assert.equal(await panel.evaluate(el=>Number(getComputedStyle(el).opacity)),opacity);
-  await page.evaluate(()=>scrollBy({top:-40,behavior:'instant'}));await settle();assert.ok(await panel.evaluate(el=>Number(getComputedStyle(el).opacity))<opacity);
+ // A short laptop must show one complete lab, including secondary links.
+ for(const [width,height] of [[1280,495],[1280,550],[1366,600],[1440,900],[390,844],[320,650]]){
+  await page.setViewportSize({width,height});await settle();
+  const layout=await page.locator('.project-scene').evaluateAll(cards=>cards.map(card=>{
+   const thumb=card.querySelector('.thumbnail'),body=card.querySelector('.card-body');
+   return {
+    horizontal:thumb.offsetLeft+thumb.offsetWidth<=body.offsetLeft+1,
+    height:card.offsetHeight,
+    overflow:[card,body,...card.querySelectorAll('.diagram-label,.card-links a')].some(el=>el.scrollWidth>el.clientWidth+1)
+   };
+  }));
+  assert.equal(layout.length,5);
+  for(const card of layout){
+   assert.equal(card.overflow,false);
+   assert.equal(card.horizontal,width>=1280);
+   assert.ok(card.height<height,'Complete card must fit in the test viewport');
+  }
  }
- assert.deepEqual(errors,[]);await writeFile('documentation/scroll-results-'+channel+'.json',JSON.stringify({browser:channel,responsiveScrollChecks:results,labRevealRoutes:5,reducedMotion:true,consoleErrors:errors},null,2));console.log('PASS: 77 forward/reverse scroll samples at 11 widths, five lab reveal routes and reduced motion.');
+ await page.setViewportSize({width:1280,height:495});
+ for(const lab of labs){
+  await page.goto(base+lab.id+'/');await page.locator('main button').first().waitFor();await page.evaluate(()=>document.fonts.ready);
+  for(const fraction of [1,.85,1,.6,0]){
+   const y=await page.evaluate(f=>{
+    const target=Math.round((document.documentElement.scrollHeight-innerHeight)*f);
+    scrollTo({top:target,behavior:'instant'});return target;
+   },fraction);
+   await settle();
+   const result=await page.evaluate(()=>({
+    y:scrollY,overflow:document.documentElement.scrollWidth>innerWidth,
+    faded:[...document.querySelectorAll('main .panel, main .guide, main form')].some(el=>Number(getComputedStyle(el).opacity)<1)
+   }));
+   assert.ok(Math.abs(result.y-y)<2);
+   assert.equal(result.overflow,false);
+   assert.equal(result.faded,false);
+  }
+ }
+ assert.deepEqual(errors,[]);
+ await writeFile('documentation/scroll-results-'+channel+'.json',JSON.stringify({browser:channel,responsiveScrollChecks:results,labRoutes:5,reducedMotion:true,consoleErrors:errors},null,2));
+ console.log('PASS: thread reversal, responsive cards, five lab routes and reduced motion.');
 }finally{await browser.close();}

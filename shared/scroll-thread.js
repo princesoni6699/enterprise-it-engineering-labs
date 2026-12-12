@@ -1,4 +1,3 @@
-import {onSmoothScroll} from './smooth-scroll.js';
 const clamp=value=>Math.min(1,Math.max(0,value));
 export function threadProgress(scroll,start,end){return clamp((scroll-start)/Math.max(1,end-start));}
 export function contentProgress(top,scroll,viewport,height){const p=clamp((scroll+viewport*.94-top)/Math.min(viewport*.35,Math.max(100,height*.45)));return p*p*(3-2*p);}
@@ -21,72 +20,92 @@ export function createThreadPath(x,amplitude,boundaries){
  return path;
 }
 
-let dispose=()=>{};
 export function mountScrollExperience(){
- dispose();
- const media=matchMedia('(prefers-reduced-motion: reduce)'),journey=document.querySelector('.cards');
- let frame=0,resizeFrame=0,resizeObserver,svg,paths=[],head,total=0,lastDistance=-1,journeyTop=0,samples=[],cards=[],panels=[],revealGeometry=[];
- const cleanups=[];
- function layoutTop(element){let top=0;for(let node=element;node;node=node.offsetParent)top+=node.offsetTop;return top;}
- function measureReveals(){
-  panels=[...document.querySelectorAll('main > .panel, main > .guide, main > .metrics, main > .terminal')];
-  panels.forEach(panel=>panel.classList.add('scroll-reveal'));
-  revealGeometry=[...panels,...cards].map(element=>({element,top:layoutTop(element),height:element.offsetHeight}));
- }
- function update(){
-  frame=0;
-  for(const item of revealGeometry){
-   const {element,top,height}=item;
-   const p=media.matches?1:contentProgress(top,scrollY,innerHeight,height);
-   if(p===item.last)continue;item.last=p;
-   element.style.setProperty('--reveal',p.toFixed(5));element.style.setProperty('--reveal-y',((1-p)*16).toFixed(3)+'px');
-   element.classList.toggle(element.classList.contains('project-scene')?'is-revealed':'is-visible',p>.001);
+ const journey=document.querySelector('.cards');
+ if(!journey || journey.classList.contains('project-journey'))return;
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ journey.classList.add('project-journey');
+ journey.id='lab-collection';
+ journey.setAttribute('aria-label','Explore the five engineering labs');
+ const cards=[...journey.querySelectorAll('.card')];
+ for(const card of cards)card.classList.add('project-scene');
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.classList.add('scroll-thread');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('focusable','false');
+ svg.innerHTML=`<defs><filter id="thread-glow" x="-100%" y="-15%" width="300%" height="130%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><path class="thread-probe" visibility="hidden"/><g class="thread-head"><circle r="13" class="thread-head-aura" filter="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
+ journey.prepend(svg);
+ const paths=[...svg.querySelectorAll('.thread-light')];
+ const head=svg.querySelector('.thread-head');
+ const link=document.createElement('a');
+ link.href='#lab-collection';
+ link.className='explore-link';
+ link.textContent='Explore the collection';
+ document.querySelector('.hero-copy')?.append(link);
+
+ let frame=0,dirty=true,journeyTop=0,total=0,previous=-1,samples=[],scenes=[];
+ function measure(scroll,viewport){
+  const height=journey.offsetHeight;
+  const padding=parseFloat(getComputedStyle(journey).paddingLeft);
+  const lane=padding-Math.min(20,padding*.16);
+  const x=lane/2,amplitude=lane*.34;
+  journeyTop=scroll+journey.getBoundingClientRect().top;
+  const maxScroll=Math.max(0,document.documentElement.scrollHeight-viewport);
+  const endY=Math.min(height,Math.max(1,maxScroll+viewport*.6-journeyTop));
+  scenes=cards.map(element=>({element,top:element.offsetTop,height:element.offsetHeight}));
+  const boundaries=[0,...scenes.slice(1).map(scene=>scene.top),height];
+  const d=createThreadPath(x,amplitude,boundaries);
+  svg.setAttribute('viewBox',`0 0 ${lane} ${height}`);
+  svg.style.width=lane+'px';
+  svg.style.height=height+'px';
+  svg.querySelectorAll('path').forEach(path=>path.setAttribute('d',d));
+  total=paths[0].getTotalLength();
+  previous=-1;
+  for(const path of paths)path.style.strokeDasharray=String(total);
+  // Map each complete loop to its own card, including the last reachable loop.
+  const probe=svg.querySelector('.thread-probe');
+  samples=[{y:0,length:0}];
+  for(let i=1;i<boundaries.length;i++){
+   probe.setAttribute('d',createThreadPath(x,amplitude,boundaries.slice(0,i+1)));
+   samples.push({y:boundaries[i]*endY/height,length:probe.getTotalLength()});
   }
-  if(!svg||!total)return;
-  const anchor=innerHeight*.60,targetY=scrollY+anchor-journeyTop;
-  const distance=media.matches?total:lengthAtY(samples,targetY),progress=distance/total;
-  if(distance===lastDistance)return;lastDistance=distance;
+ }
+
+ function paint(){
+  frame=0;
+  const scroll=window.scrollY,viewport=window.innerHeight;
+  if(dirty){dirty=false;measure(scroll,viewport);}
+  if(!total)return;
+  const anchor=viewport*.6,relative=scroll-journeyTop,targetY=relative+anchor;
+  // Fractional device scaling can leave the last physical pixel unreachable.
+  const distance=media.matches || targetY>=samples.at(-1).y-1 ? total : lengthAtY(samples,targetY);
+  const point=distance!==previous?paths[0].getPointAtLength(distance):null;
+  // Only the homepage cards move. Working forms always stay fully visible.
+  for(const scene of scenes){
+   const p=media.matches?1:contentProgress(scene.top,relative,viewport,scene.height);
+   if(p===scene.last)continue;
+   scene.last=p;
+   scene.element.style.setProperty('--reveal',(.7+.3*p).toFixed(3));
+   scene.element.style.setProperty('--reveal-y',((1-p)*10).toFixed(2)+'px');
+   scene.element.classList.toggle('is-revealed',p>0);
+  }
+  if(!point)return;
+  previous=distance;
   for(const path of paths)path.style.strokeDashoffset=String(total-distance);
-  const point=paths[0].getPointAtLength(distance);head.setAttribute('transform',`translate(${point.x} ${point.y})`);
-  head.style.opacity=progress>0&&!media.matches?'1':'0';
-  journey.dataset.threadProgress=progress.toFixed(4);
-  journey.dataset.threadAnchor=anchor.toFixed(2);journey.dataset.threadHeadY=point.y.toFixed(2);
+  head.setAttribute('transform',`translate(${point.x} ${point.y})`);
+  head.style.opacity=distance>0&&!media.matches?'1':'0';
+  journey.dataset.threadProgress=(distance/total).toFixed(5);
+  journey.dataset.threadAnchor=anchor.toFixed(2);
   journey.dataset.threadScrollY=Math.max(0,Math.min(samples.at(-1).y,targetY)).toFixed(2);
  }
- function onScroll(){if(!frame)frame=requestAnimationFrame(update);}
- function measure(){
-  resizeFrame=0;measureReveals();if(!journey?.isConnected){update();return;}
-  const height=journey.offsetHeight,padding=parseFloat(getComputedStyle(journey).paddingLeft),lane=padding<=56?32:padding-24,x=lane/2,amplitude=lane<=40?10:lane*.34;
-  journeyTop=scrollY+journey.getBoundingClientRect().top;
-  const maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);
-  const endY=Math.min(height,Math.max(1,maxScroll+innerHeight*.60-journeyTop));
-  const boundaries=[0,...cards.slice(1).map(card=>card.offsetTop),height];
-  const d=createThreadPath(x,amplitude,boundaries);
-  svg.setAttribute('viewBox',`0 0 ${lane} ${height}`);svg.style.width=lane+'px';svg.style.height=height+'px';
-  svg.querySelectorAll('path').forEach(path=>path.setAttribute('d',d));
-  total=paths[0].getTotalLength();lastDistance=-1;for(const path of paths){path.style.strokeDasharray=String(total);path.style.strokeDashoffset=String(total);}
-  // Map each original loop to its own measured section, rather than stretching
-  // a document-wide percentage across the whole strand. This preserves the
-  // loop's natural backwards curl without introducing lookup jumps.
-  const probe=svg.querySelector('.thread-probe');samples=[{y:0,length:0}];
-  for(let i=1;i<boundaries.length;i++){probe.setAttribute('d',createThreadPath(x,amplitude,boundaries.slice(0,i+1)));samples.push({y:boundaries[i]*endY/height,length:probe.getTotalLength()});}
-  journey.classList.add('thread-ready');update();
- }
- if(journey){
-  journey.classList.add('project-journey');journey.id='lab-collection';journey.setAttribute('aria-label','Explore the five engineering labs');
-  cards=[...journey.querySelectorAll('.card')];cards.forEach((card,i)=>{card.classList.add('project-scene');card.dataset.labNumber=String(i+1).padStart(2,'0');});
-  svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('scroll-thread');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-  svg.innerHTML=`<defs><filter id="thread-glow" x="-100%" y="-15%" width="300%" height="130%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><path class="thread-probe" visibility="hidden"/><g class="thread-head"><circle r="13" class="thread-head-aura" filter="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
-  journey.prepend(svg);paths=[...svg.querySelectorAll('.thread-light')];head=svg.querySelector('.thread-head');
-  const link=document.createElement('a');link.href='#lab-collection';link.className='explore-link';link.innerHTML='Explore the collection';document.querySelector('.hero-copy')?.append(link);
- }
- const onResize=()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(measure);};
- resizeObserver=new ResizeObserver(onResize);resizeObserver.observe(document.querySelector('main'));
- addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onResize,{passive:true});
- const unsubscribe=onSmoothScroll(()=>{cancelAnimationFrame(frame);update();});cleanups.push(unsubscribe);
- const main=document.querySelector('main');document.fonts.ready.then(()=>{if(main.isConnected)measure();});measure();
- cleanups.push(()=>{removeEventListener('scroll',onScroll);removeEventListener('resize',onResize);resizeObserver.disconnect();});
- const onPreference=()=>update();media.addEventListener('change',onPreference);
- dispose=()=>{cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);for(const cleanup of cleanups)cleanup();media.removeEventListener('change',onPreference);};
+ function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
+ function resize(){dirty=true;schedule();}
+ const observer=new ResizeObserver(resize);
+ observer.observe(document.querySelector('main'));
+ observer.observe(journey);
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',resize,{passive:true});
+ media.addEventListener('change',resize);
+ document.fonts.ready.then(resize);
+ paint();
 }
-
