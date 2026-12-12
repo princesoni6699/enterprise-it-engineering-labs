@@ -1,9 +1,30 @@
+import {nextAsset} from './asset-ids.js';
 import {resources} from './resources.js';
 import {manageDirectory,assignRole,runReport,createIdentity,setIdentityPolicy} from './workflows.js';
 import {csv} from './engine.js';
 export function enhance({lab,state,root,change,selected,escape:e,download}){
 if(lab.id.startsWith('01')){
- const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<h2>Directory objects & membership</h2><form id="objects"><label>Object type<select name="kind"><option>Computer</option><option>Security group</option></select></label><label>Object name<input name="name" minlength="2" maxlength="60" required></label><button>Create directory object</button></form><h3>Manage group membership</h3><form id="membership"><label>Group<select name="name">${(state.resources||resources[lab.id]).filter(r=>r.type==='Security group').map(r=>`<option>${e(r.name)}</option>`).join('')}</select></label><label>User<select name="member">${state.records.map(r=>`<option value="${e(r.id)}">${e(r.name)}</option>`).join('')}</select></label><label>Operation<select name="operation"><option>Add</option><option>Remove</option></select></label><button>Update membership</button></form>`;
+ const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<h2>Directory objects & membership</h2><form id="objects"><label>Object type<select name="kind"><option>Computer</option><option>Security group</option></select></label><label><span data-name-label>Object name</span><input name="name" minlength="2" maxlength="60" required></label><button>Create directory object</button></form><h3>Manage group membership</h3><form id="membership"><label>Group<select name="name">${(state.resources||resources[lab.id]).filter(r=>r.type==='Security group').map(r=>`<option>${e(r.name)}</option>`).join('')}</select></label><label>User<select name="member">${state.records.map(r=>`<option value="${e(r.id)}">${e(r.name)}</option>`).join('')}</select></label><label>Operation<select name="operation"><option>Add</option><option>Remove</option></select></label><button>Update membership</button></form>`;
+ const objects=panel.querySelector('#objects');
+ const kind=objects.elements.kind, objectName=objects.elements.name;
+ const suggested=nextAsset(state.resources || resources[lab.id]);
+ const drafts={Computer:suggested,'Security group':''};
+ let currentKind=kind.value;
+ function configureObject(){
+  const computer=kind.value==='Computer';
+  objects.querySelector('[data-name-label]').textContent=computer?'Computer asset ID':'Group name';
+  objectName.value=drafts[kind.value];
+  objectName.placeholder=computer?'PC592138':'Finance-Readers';
+  objectName.maxLength=computer?8:60;
+  objectName.pattern=computer?'([Pp][Cc])?592[0-9]{3}':'.*';
+  objectName.title=computer?'Use PC592 followed by three digits, or enter the six-digit asset number.':'Enter a fictional group name.';
+ }
+ kind.onchange=()=>{
+  drafts[currentKind]=objectName.value;
+  currentKind=kind.value;
+  configureObject();
+ };
+ configureObject();
  root.insertBefore(panel,root.querySelector('footer'));for(const id of ['objects','membership'])panel.querySelector('#'+id).onsubmit=ev=>{ev.preventDefault();change(()=>manageDirectory(state,{...Object.fromEntries(new FormData(ev.target)),...(id==='membership'?{kind:'Membership'}:{})}));};
 }
 if(lab.id.startsWith('02')){

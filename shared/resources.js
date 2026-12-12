@@ -1,11 +1,12 @@
+import {assets} from './asset-ids.js';
 export const resources={
 '01-active-directory-lab':[
-{id:'computer1',type:'Computer',name:'BRI-WS-014',state:'Enabled',detail:'Windows 11 · Finance OU · assigned to Charlotte Bennett',action:'Disable computer',next:'Disabled'},
-{id:'computer2',type:'Computer',name:'BRI-WS-021',state:'Enabled',detail:'Windows 11 · Operations OU · assigned to Oliver Hughes',action:'Disable computer',next:'Disabled'},
+{id:'computer1',type:'Computer',name:assets.d1,state:'Enabled',detail:'Windows 11 · Finance OU · assigned to Charlotte Bennett',action:'Disable computer',next:'Disabled'},
+{id:'computer2',type:'Computer',name:assets.d2,state:'Enabled',detail:'Windows 11 · Operations OU · assigned to Oliver Hughes',action:'Disable computer',next:'Disabled'},
 {id:'group1',type:'Security group',name:'Finance-Readers',state:'Charlotte Bennett',detail:'Read access to synthetic finance share. Membership changes affect this local group record.',action:'Remove Charlotte membership',next:'No members'},
 {id:'group2',type:'Security group',name:'Service-Desk',state:'Emily Wilson',detail:'Delegated support access; review during offboarding.',action:'Remove Emily membership',next:'No members'},
-{id:'ou1',type:'Organisational unit',name:'Finance',state:'Protected',detail:'Contains Charlotte and BRI-WS-014. Baseline policy linked. Accidental deletion protection illustrated.'},
-{id:'ou2',type:'Organisational unit',name:'Operations',state:'Protected',detail:'Contains Oliver and BRI-WS-021. Baseline policy linked.'},
+{id:'ou1',type:'Organisational unit',name:'Finance',state:'Protected',detail:'Contains Charlotte and '+assets.d1+'. Baseline policy linked. Accidental deletion protection illustrated.'},
+{id:'ou2',type:'Organisational unit',name:'Operations',state:'Protected',detail:'Contains Oliver and '+assets.d2+'. Baseline policy linked.'},
 {id:'gpo1',type:'Group Policy',name:'Workstation baseline',state:'Linked',detail:'Password history: 24 · lockout threshold: 5 · firewall: enabled. Overview only; no real GPO processing.'}
 ],
 '03-intune-endpoint-lab':[
@@ -13,7 +14,7 @@ export const resources={
 {id:'profile',type:'Configuration profile',name:'Endpoint firewall',state:'Draft',detail:'Windows Defender Firewall enabled for domain, private and public profiles. Assignment is simulated.',action:'Assign profile',next:'Assigned'},
 {id:'app',type:'Application',name:'Service Desk Companion',state:'Available',detail:'Fictional Win32 application. Select a device and use Deploy application to update its installation evidence.'},
 {id:'ring',type:'Update ring',name:'Pilot Windows ring',state:'Paused',detail:'Quality update deferral 2 days · feature deferral 30 days · deadline 7 days.',action:'Resume update ring',next:'Active'},
-{id:'health',type:'Health finding',name:'BRI-LT-014 · Spooler',state:'Stopped',detail:'Synthetic Windows service finding. Restarting the service demonstrates targeted remediation.',action:'Start service',next:'Running'}
+{id:'health',type:'Health finding',name:assets.d1+' · Spooler',state:'Stopped',detail:'Synthetic Windows service finding. Restarting the service demonstrates targeted remediation.',action:'Start service',next:'Running'}
 ],
 '05-entra-identity-lab':[
 {id:'ca1',type:'Conditional Access',name:'Require MFA',state:'Enabled',detail:'All sample users must register MFA. Retry sign-in evaluates the selected identity’s simulated requirement.'},

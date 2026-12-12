@@ -6,7 +6,9 @@ Independent technical simulation by Prince Soni. Synthetic Harbour Services data
 
 ## Technical objectives and features
 
-BRI-LT-014 has encryption disabled. Inspect its policy findings, remediate and verify the compliance count changes.
+Device names use fictional asset IDs in the format `PC592xxx`. New enrolments suggest the next available ID.
+
+PC592135 has encryption disabled. Inspect its policy findings, remediate and verify the compliance count changes.
 
 Available actions: Remediate, Sync, Restart, Deploy application. Includes searchable inventory, status filters, audit history, CSV export, investigation notes, reset and local persistence.
 
