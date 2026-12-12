@@ -52,7 +52,7 @@ export function mountScrollExperience(){
  svg.classList.add('scroll-thread');
  svg.setAttribute('aria-hidden','true');
  svg.setAttribute('focusable','false');
- svg.innerHTML=`<defs><radialGradient id="thread-glow"><stop stop-color="var(--accent)" stop-opacity=".9"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><path class="thread-probe" visibility="hidden"/><g class="thread-head"><circle r="20" fill="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
+ svg.innerHTML=`<defs><radialGradient id="thread-glow"><stop stop-color="var(--accent)" stop-opacity=".9"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient><linearGradient id="thread-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--accent)"/><stop offset=".5" stop-color="#e1fff3"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path class="thread-track"/><path class="thread-depth"/><path class="thread-light thread-bloom"/><path class="thread-light thread-halo"/><path class="thread-light thread-core"/><path class="thread-light thread-highlight"/><g class="thread-head"><circle r="20" fill="url(#thread-glow)"/><circle r="4.5" class="thread-head-ring"/><circle r="2" class="thread-head-core"/></g>`;
  journey.prepend(svg);
  const paths=[...svg.querySelectorAll('.thread-light')];
  const head=svg.querySelector('.thread-head');
@@ -62,6 +62,9 @@ export function mountScrollExperience(){
  link.textContent='Explore the collection';
  document.querySelector('.hero-copy')?.append(link);
 
+ // Keep the geometry probe separate from the strokes repainted on each frame.
+ const geometry=document.createElementNS(svg.namespaceURI,'path');
+ let lastScroll=-1;
  let frame=0,dirty=true,journeyTop=0,limit=0,total=0,previous=-1,samples=[],scenes=[];
  function measure(scroll,viewport){
   const height=journey.offsetHeight;
@@ -78,11 +81,12 @@ export function mountScrollExperience(){
   svg.style.width=lane+'px';
   svg.style.height=height+'px';
   svg.querySelectorAll('path').forEach(path=>path.setAttribute('d',d));
-  total=paths[0].getTotalLength();
+  geometry.setAttribute('d',d);
+  total=geometry.getTotalLength();
   previous=-1;
   for(const path of paths)path.style.strokeDasharray=String(total);
   // Map each complete loop to its own card, including the last reachable loop.
-  const probe=svg.querySelector('.thread-probe');
+  const probe=geometry.cloneNode();
   samples=[{y:0,length:0}];
   for(let i=1;i<boundaries.length;i++){
    probe.setAttribute('d',createThreadPath(x,amplitude,boundaries.slice(0,i+1)));
@@ -94,12 +98,14 @@ export function mountScrollExperience(){
   if(frame)cancelAnimationFrame(frame);
   frame=0;
   const scroll=window.scrollY,viewport=window.innerHeight;
+  if(!dirty && scroll===lastScroll)return;
+  lastScroll=scroll;
   if(dirty){dirty=false;measure(scroll,viewport);}
   if(!total)return;
   const relative=scroll-journeyTop,targetY=threadTarget(relative,viewport,samples.at(-1).y,limit);
   // Fractional device scaling can leave the last physical pixel unreachable.
   const distance=media.matches || relative>=limit-1 || targetY>=samples.at(-1).y ? total : lengthAtY(samples,targetY);
-  const point=distance!==previous?paths[0].getPointAtLength(distance):null;
+  const point=distance!==previous?geometry.getPointAtLength(distance):null;
   // Only the homepage cards move. Working forms always stay fully visible.
   for(const scene of scenes){
    const p=media.matches?1:contentProgress(scene.top,relative,viewport,scene.height);
@@ -123,12 +129,19 @@ export function mountScrollExperience(){
  const observer=new ResizeObserver(resize);
  observer.observe(document.querySelector('main'));
  observer.observe(journey);
- // A failed optional enhancement must never stop the native thread.
+ // Keep scroll updates independent of the optional desktop wheel enhancement.
+ const hero=document.querySelector('.hero');
+ if(hero && 'IntersectionObserver' in window){
+  const visibility=new IntersectionObserver(([entry])=>{
+   hero.classList.toggle('offscreen',!entry.isIntersecting);
+  });
+  visibility.observe(hero);
+ }
  window.addEventListener('scroll',paint,{passive:true});
  import('./smooth-scroll.js').then(({followOverviewScroll})=>{
   followOverviewScroll(paint);
   paint();
- }).catch(()=>window.addEventListener('scroll',paint,{passive:true}));
+ }).catch(()=>{ /* Native scrolling remains active. */ });
  window.addEventListener('resize',resize,{passive:true});
  media.addEventListener('change',resize);
  document.fonts.ready.then(resize);

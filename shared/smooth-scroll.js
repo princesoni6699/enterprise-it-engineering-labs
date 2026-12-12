@@ -10,14 +10,10 @@ export function followOverviewScroll(paint) {
  function configure() {
   wheel?.destroy();
   wheel = null;
-  window.removeEventListener('scroll', paint);
-  if (!mouse.matches) {
-   window.addEventListener('scroll', paint, {passive:true});
-   return;
-  }
+  if (!mouse.matches) return;
   wheel = new globalThis.Lenis({
    autoRaf:true,
-   lerp:.085,
+   lerp:.10,
    syncTouch:false,
    anchors:false,
    prevent:node => node.matches('select,textarea,input,dialog') ||
@@ -29,9 +25,9 @@ export function followOverviewScroll(paint) {
         deltaY * (wheel.targetScroll - wheel.actualScroll) < 0) interrupt();
    }
   });
-  // Lenis reports both native and eased movements. Paint at the actual
-  // document position in this same frame, without an extra animation timer.
-  wheel.on('scroll', paint);
+  // Draw eased wheel movement in this frame. The native listener covers
+  // keyboard, scrollbar, touch, and the final fractional pixel after easing.
+  wheel.on('scroll', instance => { if (instance.isSmooth) paint(); });
  }
  configure();
  mouse.addEventListener('change', configure);

@@ -34,12 +34,12 @@
 @media(max-width:600px){.toolkit-nodes.shield-constellation{height:555px}.shield-constellation .tech-node{width:68%;max-width:235px;min-height:96px;padding:15px 12px}.shield-constellation .tech-node:nth-child(2){top:110px}.shield-constellation .tech-node:nth-child(3){top:225px}.shield-constellation .tech-node:nth-child(4){top:340px}.shield-constellation .tech-node:nth-child(5){left:0;max-width:255px;min-height:85px;width:78%}.hero-shield{left:85%;top:49%;width:80px}.shield-constellation .tool-icon{width:30px}.shield-constellation .tool-copy strong{font-size:13px}.shield-constellation .tool-copy small{font-size:9px}}
 @media(min-width:901px) and (max-width:1300px){.hero.hero-with-toolkit{grid-template-columns:minmax(0,1.1fr) minmax(290px,.9fr);gap:24px}.tech-cloud{padding:18px 0;max-width:none}.toolkit-heading{flex-wrap:wrap}.shield-constellation .tech-node{width:47%;padding:13px 8px;min-height:110px}.shield-constellation .tool-icon{width:24px}.shield-constellation .tool-icon svg{width:23px;height:23px}.shield-constellation .tool-copy strong{font-size:12px}.shield-constellation .tool-copy small{font-size:9px}.tool-surface{gap:8px}.hero-shield{left:65%;width:95px}}
 
-.toolkit-nodes.shield-constellation{height:350px;width:100%}
+.toolkit-nodes.shield-constellation{height:370px;width:100%}
 .shield-constellation .tech-node:nth-child(n){width:38%;min-height:100px;max-width:none;padding:12px 10px}
 .shield-constellation .tech-node:nth-child(1){left:0;top:5px}
 .shield-constellation .tech-node:nth-child(2){right:0;top:5px}
-.shield-constellation .tech-node:nth-child(3){left:0;top:160px}
-.shield-constellation .tech-node:nth-child(4){right:0;top:160px}
+.shield-constellation .tech-node:nth-child(3){left:0;top:148px}
+.shield-constellation .tech-node:nth-child(4){right:0;top:148px}
 .shield-constellation .tech-node:nth-child(5){top:auto;bottom:0;left:50%;width:62%;min-height:72px;transform:translateX(-50%)}
 .hero-shield{left:50%;top:50%;width:72px;filter:none}
 .shield-constellation .tool-surface{gap:8px;backdrop-filter:none}
@@ -54,8 +54,9 @@
 .hero-shield svg{transform-origin:50% 50%;animation:shield-hover 7s ease-in-out infinite;filter:drop-shadow(3px 4px 0 color-mix(in srgb,var(--accent) 22%,transparent))}
 @keyframes skill-drift{0%,100%{transform:translate3d(-5px,-6px,0) rotate(-1deg)}33%{transform:translate3d(7px,2px,0) rotate(1deg)}66%{transform:translate3d(-1px,9px,0) rotate(-.4deg)}}
 @keyframes shield-hover{0%,100%{transform:translateY(-7px) rotateX(10deg) rotateY(-17deg) rotateZ(-3deg)}50%{transform:translateY(7px) rotateX(-7deg) rotateY(18deg) rotateZ(3deg)}}
-.sandbox-invite{margin-top:26px;padding:22px;border:1px solid var(--glass-edge);border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 8%,transparent),color-mix(in srgb,var(--panel) 65%,transparent));box-shadow:inset 0 1px 0 #ffffff14;max-width:600px}
-.sandbox-invite strong{font-family:'Space Grotesk',sans-serif;font-size:17px}.sandbox-invite p{font-size:12px;line-height:1.8;margin:10px 0 16px}.sandbox-invite .launch{display:inline-flex;margin:0;padding:12px;font-size:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px solid var(--glass-edge)}.sandbox-link{display:inline-block;margin:14px 0 0 12px;font-size:12px;color:var(--accent);min-height:44px;padding:12px 0}
-@media(max-width:600px){.shield-constellation .tool-surface{animation-name:skill-drift-small}.sandbox-invite{padding:18px}.sandbox-link{margin-left:0;display:block}.hero-shield svg{animation-duration:9s}}
+
+
+@media(max-width:600px){.shield-constellation .tool-surface{animation-name:skill-drift-small}.hero-shield svg{animation-duration:9s}}
 @keyframes skill-drift-small{0%,100%{transform:translate(-3px,-4px)}50%{transform:translate(3px,5px)}}
 @media(prefers-reduced-motion:reduce){.shield-constellation .tool-surface,.hero-shield svg{animation:none!important;transform:none!important}}
+.hero.offscreen .tool-surface, .hero.offscreen .hero-shield svg { animation-play-state:paused }
