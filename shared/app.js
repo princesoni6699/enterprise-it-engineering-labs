@@ -1,3 +1,4 @@
+import {impactSummary,summaryMarkup} from './plain-summary.js';
 import './page-position.js';
 import {mountSoc} from './soc-ui.js';
 import {labs,initial,act,createRecord,csv,queryEvents} from './engine.js';
@@ -25,6 +26,7 @@ shell(`<section class="lab-heading"><div><div class="eyebrow">${e(lab.tag)} / BR
 const resourceButton=document.createElement('button');resourceButton.dataset.view='Resources';resourceButton.textContent='Policies & resources';resourceButton.setAttribute('aria-pressed',String(view==='Resources'));document.querySelector('.tabs').append(resourceButton);
 const outcomes={'01-active-directory-lab':state.records.find(r=>r.id==='u1')?.status==='Enabled','02-powershell-automation':Boolean(state.output),'03-intune-endpoint-lab':state.records.find(r=>r.id==='d1')?.status==='Compliant','04-splunk-security-lab':Boolean(state.notes.trim())&&state.records.some(r=>r.status==='Resolved'),'05-entra-identity-lab':state.records.find(r=>r.id==='i1')?.status==='Allowed'};
 const outcome=document.createElement('p');outcome.className='scenario-result';outcome.textContent=outcomes[lab.id]?'Primary scenario complete. Review the evidence in audit history, then explore another workflow.':'Primary scenario in progress. Follow the investigation above and confirm its outcome.';document.querySelector('.guide').after(outcome);
+const plain=document.createElement('div');plain.innerHTML=summaryMarkup(impactSummary(lab.id,state,initial(lab.id)),e);outcome.after(...plain.children);
 if(view==='Workspace')enhance({lab,state,root:document.querySelector('main'),change,selected,escape:e,download});
 if(view==='Resources'){
  const panel=document.querySelector('.prose');panel.className='panel resources';panel.innerHTML=`<h2>Environment resources</h2><p>Inspect supporting objects, policy settings and investigation evidence.</p><div class="resource-grid">${(state.resources||resources[lab.id]).map(r=>`<article><div class="eyebrow">${e(r.type)}</div><h3>${e(r.name)}</h3><span class="status">${e(r.state)}</span><p>${e(r.detail)}</p>${r.action?`<button data-resource="${e(r.id)}" ${r.state===r.next?'disabled':''}>${r.state===r.next?'Completed':e(r.action)}</button>`:''}</article>`).join('')}</div>`;
