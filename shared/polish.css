@@ -120,3 +120,39 @@ button:focus-visible,.launch:focus-visible,.sandbox-link:focus-visible,.explore-
 @media(min-width:901px) and (max-height:700px){.hero-shield{width:66px}}
 @media(max-width:900px){.hero-shield{width:68px}}
 @media(max-width:500px){.hero-shield{width:58px}}
+
+/* Keep the floating cards clear of each other and the shield on short screens. */
+@media (min-width:901px) and (max-height:700px) {
+  .shield-constellation .tech-node:nth-child(3),
+  .shield-constellation .tech-node:nth-child(4) { top:106px }
+  .shield-constellation .tool-surface { animation-name:skill-drift-small }
+  .shield-constellation .tool-icon { height:24px }
+  .shield-constellation .tool-copy strong { white-space:normal }
+  .toolkit-caption { max-width:none }
+}
+/* Retain the skill details beside each icon whenever the cards have room. */
+@media (min-width:1241px) and (max-width:1400px), (min-width:1241px) and (max-height:700px) {
+  .shield-constellation .tool-surface { flex-direction:row; justify-content:flex-start; text-align:left; gap:7px }
+  .shield-constellation .tool-copy { gap:3px }
+  .shield-constellation .tool-copy small { display:block; font-size:10.5px; line-height:1.35; text-wrap:balance }
+  .shield-constellation .tool-number { top:4px; right:6px }
+}
+@media (min-width:901px) and (max-width:1240px) and (max-height:700px) {
+  .shield-constellation .tool-surface { flex-direction:column; justify-content:center; text-align:center; gap:4px }
+  .shield-constellation .tech-node:nth-child(n) { padding:5px }
+}
+/* A maximised laptop browser with its tabs and bookmarks can leave <500px. */
+@media (min-width:901px) and (max-height:549px) {
+  aside { padding-block:10px }
+  aside nav { margin-top:12px; gap:3px }
+  .sidebar-foot { padding-top:8px }
+  main>header { min-height:48px; margin:8px 0 4px; padding:7px 16px }
+  .hero.hero-with-toolkit { padding-block:8px }
+  .hero-copy h1 { margin:6px 0 8px }
+  .hero-copy>p { margin-bottom:10px }
+  .hero-copy .hero-line { display:none }
+  .hero-copy .sandbox-invite { margin-top:12px; padding:10px 12px }
+  .hero-copy .explore-link { margin-top:5px }
+  .tech-cloud { padding-block:0 }
+  .toolkit-heading { margin-bottom:8px }
+}
