@@ -21,12 +21,22 @@ export function createThreadPath(x,amplitude,boundaries){
 }
 
 
-// Start at the first visible pixel. Join the usual 60% reading position
-// with a matching slope as the top of the collection reaches the screen top.
-export function threadTarget(relative, viewport) {
- if (relative >= 0) return relative + viewport * .6;
- const p = clamp((relative + viewport) / viewport);
- return viewport * p * (.2 + .4 * p);
+// Read progress at the centre of the viewport, with no time-based easing
+// on the thread itself. The entrance joins that line at unit speed.
+export function threadTarget(relative, viewport, height, limit) {
+ const middle = viewport / 2;
+ if (relative < 0) {
+  const p = clamp((relative + viewport) / viewport);
+  return viewport * p * (.1 + .3 * p + .1 * p * p);
+ }
+ const y = relative + middle;
+ // With a short footer the final mark can't physically reach the middle.
+ // Ease only that shortfall into the end, leaving earlier loops unscaled.
+ const gap = Math.max(0, height - (limit + middle));
+ if (!gap) return y;
+ const ramp = Math.min(limit, 6 * gap);
+ const p = threadProgress(relative, limit - ramp, limit);
+ return y + gap * p * p * (3 - 2 * p);
 }
 
 export function mountScrollExperience(){
@@ -52,7 +62,7 @@ export function mountScrollExperience(){
  link.textContent='Explore the collection';
  document.querySelector('.hero-copy')?.append(link);
 
- let frame=0,dirty=true,journeyTop=0,total=0,previous=-1,samples=[],scenes=[];
+ let frame=0,dirty=true,journeyTop=0,limit=0,total=0,previous=-1,samples=[],scenes=[];
  function measure(scroll,viewport){
   const height=journey.offsetHeight;
   const padding=parseFloat(getComputedStyle(journey).paddingLeft);
@@ -60,7 +70,7 @@ export function mountScrollExperience(){
   const x=lane/2,amplitude=lane*.34;
   journeyTop=scroll+journey.getBoundingClientRect().top;
   const maxScroll=Math.max(0,document.documentElement.scrollHeight-viewport);
-  const endY=Math.min(height,Math.max(1,maxScroll+viewport*.6-journeyTop));
+  limit=maxScroll-journeyTop;
   scenes=cards.map(element=>({element,top:element.offsetTop,height:element.offsetHeight}));
   const boundaries=[0,...scenes.slice(1).map(scene=>scene.top),height];
   const d=createThreadPath(x,amplitude,boundaries);
@@ -76,7 +86,7 @@ export function mountScrollExperience(){
   samples=[{y:0,length:0}];
   for(let i=1;i<boundaries.length;i++){
    probe.setAttribute('d',createThreadPath(x,amplitude,boundaries.slice(0,i+1)));
-   samples.push({y:boundaries[i]*endY/height,length:probe.getTotalLength()});
+   samples.push({y:boundaries[i],length:probe.getTotalLength()});
   }
  }
 
@@ -86,9 +96,9 @@ export function mountScrollExperience(){
   const scroll=window.scrollY,viewport=window.innerHeight;
   if(dirty){dirty=false;measure(scroll,viewport);}
   if(!total)return;
-  const relative=scroll-journeyTop,targetY=threadTarget(relative,viewport);
+  const relative=scroll-journeyTop,targetY=threadTarget(relative,viewport,samples.at(-1).y,limit);
   // Fractional device scaling can leave the last physical pixel unreachable.
-  const distance=media.matches || targetY>=samples.at(-1).y-1 ? total : lengthAtY(samples,targetY);
+  const distance=media.matches || relative>=limit-1 || targetY>=samples.at(-1).y ? total : lengthAtY(samples,targetY);
   const point=distance!==previous?paths[0].getPointAtLength(distance):null;
   // Only the homepage cards move. Working forms always stay fully visible.
   for(const scene of scenes){

@@ -8,7 +8,7 @@ test('vertical geometry maps to travelled length rather than document percentage
 test('original backwards-curling loop remains in the thread geometry',()=>{assert.ok(createThreadPath(90,60,[0,400]).includes('C 30 300, 150 300, 150 200'));});
 test('thread moves on entry, joins the reading position smoothly and reverses exactly',()=>{
  for(const viewport of [495,550,844,1080]){
-  const read=y=>threadTarget(y,viewport);
+  const read=y=>threadTarget(y,viewport,4000,4000);
   assert.equal(read(-viewport-1),0);
   let prior=0;
   const samples=[];
@@ -19,7 +19,23 @@ test('thread moves on entry, joins the reading position smoothly and reverses ex
    prior=position;
   }
   for(let y=viewport-1;y>-viewport;y--)assert.equal(read(y),samples.pop());
-  assert.equal(read(0),viewport*.6);
-  assert.ok(Math.abs(read(0)-read(-1)-1)<.001);
+  assert.equal(read(0),viewport/2);
+  assert.ok(Math.abs(read(0)-read(-1)-1)<.002);
+ }
+});
+test('laptop and desktop loops stay centred and finish without a last-step jump',()=>{
+ for(const [viewport,height,footer] of [[495,1819,185],[550,1838,186],[900,1976,184],[1080,2050,180],[844,2654,200]]){
+  const limit=height+footer-viewport;
+  const read=y=>threadTarget(y,viewport,height,limit);
+  assert.equal(read(0),viewport/2);
+  assert.equal(read(limit),height);
+  const range=Math.min(limit,6*(viewport/2-footer));
+  let prior=read(0);
+  for(let y=1;y<=limit;y++){
+   const next=read(y);
+   if(y<=limit-range)assert.equal(next,y+viewport/2);
+   assert.ok(next>prior && next-prior<1.5);
+   prior=next;
+  }
  }
 });

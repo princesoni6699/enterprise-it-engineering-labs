@@ -17,7 +17,7 @@ export function followOverviewScroll(paint) {
   }
   wheel = new globalThis.Lenis({
    autoRaf:true,
-   lerp:.14,
+   lerp:.085,
    syncTouch:false,
    anchors:false,
    prevent:node => node.matches('select,textarea,input,dialog') ||
