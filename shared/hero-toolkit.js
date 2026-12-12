@@ -7,7 +7,6 @@ const glyphs=[
 ];
 export function mountHeroToolkit(labs,base){
  const hero=document.querySelector('.hero');if(!hero||hero.querySelector('.tech-cloud'))return;
- hero.querySelector('.hero-art')?.remove();
  const copy=document.createElement('div');copy.className='hero-copy';while(hero.firstChild)copy.append(hero.firstChild);hero.append(copy);hero.classList.add('hero-with-toolkit');
  const details=['Users, groups and Group Policy','Scripts and CSV reports','Device compliance and updates','Sign-in logs and SIEM','MFA, roles and access reviews'];
  const names=['Active Directory','PowerShell','Microsoft Intune','Splunk workflows','Microsoft Entra ID'];

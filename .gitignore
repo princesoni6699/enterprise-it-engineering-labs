@@ -2,3 +2,10 @@ dist/
 node_modules/
 private/
 test-results/
+
+# Generated browser checks. Keep the five lab README screenshots tracked.
+assets/screenshots/hub.png
+assets/screenshots/mobile-light.png
+assets/screenshots/scroll-thread-desktop.png
+assets/screenshots/scroll-thread-mobile.png
+assets/screenshots/toolkit-hero.png

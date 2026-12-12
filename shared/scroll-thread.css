@@ -8,7 +8,7 @@
   padding:12px 0 32px clamp(86px,13cqw,180px);
   max-width:1360px;
   margin-inline:auto;
-  scroll-margin-top:72px;
+  scroll-margin-top:104px;
 }
 .project-journey .project-scene {
   position:relative;
@@ -116,7 +116,7 @@
   .project-journey .card-body { padding:18px }
 }
 @container (max-width:670px) {
-  .project-journey { padding:8px 0 24px 40px; scroll-margin-top:56px }
+  .project-journey { padding:8px 0 24px 40px; scroll-margin-top:96px }
   .project-journey .project-scene { grid-template-columns:minmax(0,1fr) }
   .project-journey .thumbnail { padding-block:16px; border-right:0; border-bottom:1px solid var(--line) }
   .lab-diagram { height:144px; width:min(calc(100% - 26px),340px) }
