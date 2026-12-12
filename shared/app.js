@@ -1,3 +1,4 @@
+import './page-position.js';
 import {mountSoc} from './soc-ui.js';
 import {labs,initial,act,createRecord,csv,queryEvents} from './engine.js';
 import {resources,resourceAction} from './resources.js';
